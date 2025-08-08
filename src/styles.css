@@ -1,4 +1,3 @@
-
 /* Global Styles */
 * {
   margin: 0;
@@ -12,6 +11,11 @@ body {
   color: #333;
   background-color: #f8f9fa;
 }
+
+/* You can add global styles to this file, and also import other style files */
+@import 'primeng/resources/themes/lara-light-blue/theme.css';
+@import 'primeng/resources/primeng.css';
+@import 'primeicons/primeicons.css';
 
 .btn {
   padding: 8px 16px;
