@@ -1,4 +1,3 @@
-
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
@@ -31,7 +30,7 @@ switch($request_method) {
             $leave_request->user_id = $_GET['user_id'];
             $stmt = $leave_request->readByUser();
             $leave_requests_arr = array();
-            
+
             while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 extract($row);
                 $leave_request_item = array(
@@ -56,14 +55,14 @@ switch($request_method) {
                 );
                 array_push($leave_requests_arr, $leave_request_item);
             }
-            
+
             http_response_code(200);
             echo json_encode($leave_requests_arr);
         } else if(isset($_GET['department_id'])) {
             $leave_request->department_id = $_GET['department_id'];
             $stmt = $leave_request->readByDepartment();
             $leave_requests_arr = array();
-            
+
             while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 extract($row);
                 $leave_request_item = array(
@@ -90,13 +89,13 @@ switch($request_method) {
                 );
                 array_push($leave_requests_arr, $leave_request_item);
             }
-            
+
             http_response_code(200);
             echo json_encode($leave_requests_arr);
         } else {
             $stmt = $leave_request->read();
             $leave_requests_arr = array();
-            
+
             while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 extract($row);
                 $leave_request_item = array(
@@ -123,15 +122,15 @@ switch($request_method) {
                 );
                 array_push($leave_requests_arr, $leave_request_item);
             }
-            
+
             http_response_code(200);
             echo json_encode($leave_requests_arr);
         }
         break;
-        
+
     case 'POST':
         $data = json_decode(file_get_contents("php://input"));
-        
+
         if(!empty($data->user_id) && !empty($data->leave_type_id) && !empty($data->start_date) && !empty($data->end_date)) {
             $leave_request->user_id = $data->user_id;
             $leave_request->leave_type_id = $data->leave_type_id;
@@ -139,7 +138,7 @@ switch($request_method) {
             $leave_request->end_date = $data->end_date;
             $leave_request->days_requested = $data->days_requested;
             $leave_request->reason = isset($data->reason) ? $data->reason : '';
-            
+
             if($leave_request->create()) {
                 http_response_code(201);
                 echo json_encode(array("message" => "Leave request created successfully."));
@@ -152,18 +151,18 @@ switch($request_method) {
             echo json_encode(array("message" => "Unable to create leave request. Data is incomplete."));
         }
         break;
-        
+
     case 'PUT':
-        $data = json_decode(file_get_contents("php://input"));
-        
-        if(!empty($data->id)) {
+        $id = isset($_GET['id']) ? $_GET['id'] : (isset($data->id) ? $data->id : null);
+
+        if(!empty($id)) {
             if(isset($data->status)) {
                 // Update status (approve/reject)
-                $leave_request->id = $data->id;
+                $leave_request->id = $id;
                 $leave_request->status = $data->status;
                 $leave_request->approved_by = isset($data->approved_by) ? $data->approved_by : null;
                 $leave_request->remarks = isset($data->remarks) ? $data->remarks : null;
-                
+
                 if($leave_request->updateStatus()) {
                     http_response_code(200);
                     echo json_encode(array("message" => "Leave request status updated successfully."));
@@ -173,12 +172,12 @@ switch($request_method) {
                 }
             } else {
                 // Update leave request details
-                $leave_request->id = $data->id;
+                $leave_request->id = $id;
                 $leave_request->start_date = $data->start_date;
                 $leave_request->end_date = $data->end_date;
                 $leave_request->days_requested = $data->days_requested;
                 $leave_request->reason = $data->reason;
-                
+
                 if($leave_request->update()) {
                     http_response_code(200);
                     echo json_encode(array("message" => "Leave request updated successfully."));
@@ -192,13 +191,13 @@ switch($request_method) {
             echo json_encode(array("message" => "Unable to update leave request. Data is incomplete."));
         }
         break;
-        
+
     case 'DELETE':
         $data = json_decode(file_get_contents("php://input"));
-        
+
         if(!empty($data->id)) {
             $leave_request->id = $data->id;
-            
+
             if($leave_request->delete()) {
                 http_response_code(200);
                 echo json_encode(array("message" => "Leave request deleted successfully."));
@@ -211,7 +210,7 @@ switch($request_method) {
             echo json_encode(array("message" => "Unable to delete leave request. Data is incomplete."));
         }
         break;
-        
+
     default:
         http_response_code(405);
         echo json_encode(array("message" => "Method not allowed."));

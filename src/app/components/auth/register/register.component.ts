@@ -1,21 +1,14 @@
-
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
-import { CardModule } from 'primeng/card';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../services/auth.service';
 
 // Custom validator for password confirmation
 function passwordMatchValidator(control: AbstractControl): {[key: string]: any} | null {
   const password = control.get('password');
   const confirmPassword = control.get('confirmPassword');
-  
+
   if (password && confirmPassword && password.value !== confirmPassword.value) {
     return { 'passwordMismatch': true };
   }
@@ -26,15 +19,10 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
   selector: 'app-register',
   standalone: true,
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    ButtonModule, 
-    InputTextModule, 
-    DropdownModule, 
-    CardModule,
-    ToastModule
+    CommonModule,
+    ReactiveFormsModule,
   ],
-  providers: [MessageService],
+  providers: [],
   template: `
     <div class="register-container">
       <p-card header="Create Account" class="register-card">
@@ -42,30 +30,30 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
           <div class="form-row">
             <div class="form-group">
               <label for="firstName">First Name</label>
-              <input 
-                pInputText 
-                id="firstName" 
+              <input
+                pInputText
+                id="firstName"
                 formControlName="firstName"
                 [class.ng-invalid]="registerForm.get('firstName')?.invalid && registerForm.get('firstName')?.touched"
               />
-              <small 
-                class="p-error" 
+              <small
+                class="p-error"
                 *ngIf="registerForm.get('firstName')?.invalid && registerForm.get('firstName')?.touched"
               >
                 First name is required
               </small>
             </div>
-            
+
             <div class="form-group">
               <label for="lastName">Last Name</label>
-              <input 
-                pInputText 
-                id="lastName" 
+              <input
+                pInputText
+                id="lastName"
                 formControlName="lastName"
                 [class.ng-invalid]="registerForm.get('lastName')?.invalid && registerForm.get('lastName')?.touched"
               />
-              <small 
-                class="p-error" 
+              <small
+                class="p-error"
                 *ngIf="registerForm.get('lastName')?.invalid && registerForm.get('lastName')?.touched"
               >
                 Last name is required
@@ -75,15 +63,15 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
 
           <div class="form-group">
             <label for="email">Email</label>
-            <input 
-              pInputText 
-              id="email" 
+            <input
+              pInputText
+              id="email"
               type="email"
               formControlName="email"
               [class.ng-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
             />
-            <small 
-              class="p-error" 
+            <small
+              class="p-error"
               *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
             >
               <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required</span>
@@ -94,15 +82,15 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
           <div class="form-row">
             <div class="form-group">
               <label for="password">Password</label>
-              <input 
-                pInputText 
-                id="password" 
+              <input
+                pInputText
+                id="password"
                 type="password"
                 formControlName="password"
                 [class.ng-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
               />
-              <small 
-                class="p-error" 
+              <small
+                class="p-error"
                 *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
               >
                 Password is required (min 6 characters)
@@ -111,15 +99,15 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
 
             <div class="form-group">
               <label for="confirmPassword">Confirm Password</label>
-              <input 
-                pInputText 
-                id="confirmPassword" 
+              <input
+                pInputText
+                id="confirmPassword"
                 type="password"
                 formControlName="confirmPassword"
                 [class.ng-invalid]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
               />
-              <small 
-                class="p-error" 
+              <small
+                class="p-error"
                 *ngIf="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
               >
                 Please confirm your password
@@ -129,7 +117,7 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
 
           <div class="form-group" *ngIf="showRoleSelection">
             <label for="role">Role</label>
-            <p-dropdown 
+            <p-dropdown
               id="role"
               formControlName="role"
               [options]="roles"
@@ -139,24 +127,24 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
             ></p-dropdown>
           </div>
 
-          <small 
-            class="p-error" 
+          <small
+            class="p-error"
             *ngIf="registerForm.errors?.['passwordMismatch'] && registerForm.get('confirmPassword')?.touched"
           >
             Passwords do not match
           </small>
 
           <div class="form-actions">
-            <p-button 
-              type="submit" 
-              label="Register" 
+            <p-button
+              type="submit"
+              label="Register"
               [disabled]="registerForm.invalid || loading"
               [loading]="loading"
             ></p-button>
-            
-            <p-button 
-              type="button" 
-              label="Back to Login" 
+
+            <p-button
+              type="button"
+              label="Back to Login"
               severity="secondary"
               (onClick)="goToLogin()"
             ></p-button>
@@ -220,7 +208,7 @@ export class RegisterComponent {
   registerForm: FormGroup;
   loading = false;
   showRoleSelection = false;
-  
+
   roles = [
     { label: 'Employee', value: 'Employee' },
     { label: 'HR', value: 'HR' },
@@ -231,8 +219,7 @@ export class RegisterComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router,
-    private messageService: MessageService
+    private router: Router
   ) {
     this.registerForm = this.fb.group({
       firstName: ['', Validators.required],
@@ -250,7 +237,7 @@ export class RegisterComponent {
   onSubmit(): void {
     if (this.registerForm.valid) {
       this.loading = true;
-      
+
       const formValue = this.registerForm.value;
       const userData = {
         first_name: formValue.firstName,
@@ -259,7 +246,7 @@ export class RegisterComponent {
         password: formValue.password,
         role: this.showRoleSelection ? formValue.role : 'Employee'
       };
-      
+
       this.authService.register(userData).subscribe({
         next: (response) => {
           this.loading = false;

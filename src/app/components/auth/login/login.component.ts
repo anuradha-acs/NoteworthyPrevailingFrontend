@@ -1,83 +1,66 @@
-
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { CardModule } from 'primeng/card';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    ButtonModule, 
-    InputTextModule, 
-    CardModule,
-    ToastModule
+    CommonModule,
+    ReactiveFormsModule
   ],
-  providers: [MessageService],
+  providers: [],
   template: `
     <div class="login-container">
-      <p-card header="Leave Management System" class="login-card">
+      <div class="login-card">
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
             <label for="email">Email</label>
-            <input 
-              pInputText 
-              id="email" 
+            <input
+              id="email"
               type="email"
               formControlName="email"
               [class.ng-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
             />
-            <small 
-              class="p-error" 
+            <small
+              class="p-error"
               *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
             >
               Email is required
             </small>
           </div>
-          
+
           <div class="form-group">
             <label for="password">Password</label>
-            <input 
-              pInputText 
-              id="password" 
+            <input
+              id="password"
               type="password"
               formControlName="password"
               [class.ng-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
             />
-            <small 
-              class="p-error" 
+            <small
+              class="p-error"
               *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
             >
               Password is required
             </small>
           </div>
-          
+
           <div class="form-actions">
-            <p-button 
-              type="submit" 
-              label="Login"
+            <button
+              type="submit"
               [disabled]="loginForm.invalid || loading"
-              [loading]="loading"
-            ></p-button>
-            
-            <p-button 
-              type="button" 
-              label="Register" 
-              severity="secondary"
-              (onClick)="goToRegister()"
-            ></p-button>
+            >Login</button>
+
+            <button
+              type="button"
+              (click)="goToRegister()"
+            >Register</button>
           </div>
         </form>
-      </p-card>
-      <p-toast></p-toast>
+      </div>
     </div>
   `,
   styles: [`
@@ -92,6 +75,10 @@ import { AuthService } from '../../../services/auth.service';
     .login-card {
       width: 100%;
       max-width: 400px;
+      padding: 2rem;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
     }
     .form-group {
       margin-bottom: 1.5rem;
@@ -100,9 +87,17 @@ import { AuthService } from '../../../services/auth.service';
       display: block;
       margin-bottom: 0.5rem;
       font-weight: 500;
+      color: #333;
     }
     .form-group input {
       width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+    .form-group input.ng-invalid {
+      border-color: red;
     }
     .form-actions {
       display: flex;
@@ -110,9 +105,32 @@ import { AuthService } from '../../../services/auth.service';
       justify-content: center;
       margin-top: 2rem;
     }
+    .form-actions button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background-color 0.3s;
+    }
+    .form-actions button[type="submit"] {
+      background-color: #007bff;
+      color: white;
+    }
+    .form-actions button[type="button"] {
+      background-color: #6c757d;
+      color: white;
+    }
+    .form-actions button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
     .p-error {
       display: block;
       margin-top: 0.25rem;
+      color: red;
+      font-size: 0.875rem;
     }
     @media (max-width: 480px) {
       .form-actions {
@@ -128,8 +146,7 @@ export class LoginComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router,
-    private messageService: MessageService
+    private router: Router
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -140,35 +157,39 @@ export class LoginComponent {
   onSubmit(): void {
     if (this.loginForm.valid) {
       this.loading = true;
-      
+
       const { email, password } = this.loginForm.value;
-      
+
       this.authService.login(email, password).subscribe({
         next: (response) => {
           this.loading = false;
           if (response.success) {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Login successful!'
-            });
+            // Removed MessageService dependency
+            // this.messageService.add({
+            //   severity: 'success',
+            //   summary: 'Success',
+            //   detail: 'Login successful!'
+            // });
             this.router.navigate(['/dashboard']);
           } else {
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: response.message
-            });
+            // Removed MessageService dependency
+            // this.messageService.add({
+            //   severity: 'error',
+            //   summary: 'Error',
+            //   detail: response.message
+            // });
+            console.error('Login failed:', response.message); // Log error to console
           }
         },
         error: (error) => {
           this.loading = false;
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Login failed. Please try again.'
-          });
-          console.error('Login error:', error);
+          // Removed MessageService dependency
+          // this.messageService.add({
+          //   severity: 'error',
+          //   summary: 'Error',
+          //   detail: 'Login failed. Please try again.'
+          // });
+          console.error('Login error:', error); // Log error to console
         }
       });
     }

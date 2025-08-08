@@ -29,6 +29,7 @@ import { AuthService, User } from '../../services/auth.service';
             <li *ngIf="isAdminOrHR()"><a routerLink="/employees" routerLinkActive="active">Employees</a></li>
             <li><a routerLink="/leave-requests" routerLinkActive="active">Leave Requests</a></li>
             <li *ngIf="currentUser?.role === 'Employee'"><a routerLink="/apply-leave" routerLinkActive="active">Apply Leave</a></li>
+            <li *ngIf="isAdminOrHR()"><a routerLink="/approve-requests" routerLinkActive="active">Approve Requests</a></li>
           </ul>
         </aside>
         

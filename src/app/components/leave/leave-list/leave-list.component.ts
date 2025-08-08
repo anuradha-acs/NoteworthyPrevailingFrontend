@@ -47,34 +47,41 @@ import { DashboardComponent } from '../../dashboard/dashboard.component';
           <table class="data-table">
             <thead>
               <tr>
-                <th *ngIf="isHROrAdmin()">Employee</th>
+                <th>Employee</th>
                 <th>Leave Type</th>
                 <th>Start Date</th>
                 <th>End Date</th>
+                <th>Days</th>
                 <th>Reason</th>
                 <th>Status</th>
-                <th>Remarks</th>
                 <th>Applied Date</th>
                 <th *ngIf="isHROrAdmin()">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let request of filteredRequests">
-                <td *ngIf="isHROrAdmin()">{{ request.username }}</td>
-                <td>{{ request.leave_type_name }}</td>
-                <td>{{ request.start_date | date:'dd/MM/yyyy' }}</td>
-                <td>{{ request.end_date | date:'dd/MM/yyyy' }}</td>
+                <td>{{ request.username || 'N/A' }}</td>
+                <td>{{ request.leave_type_name || 'N/A' }}</td>
+                <td>{{ request.start_date }}</td>
+                <td>{{ request.end_date }}</td>
+                <td>{{ calculateDays(request.start_date, request.end_date) }}</td>
                 <td>{{ request.reason }}</td>
                 <td>
-                  <span class="status-badge" [class]="'status-' + request.status.toLowerCase()">
+                  <span class="status-badge" 
+                        [class.status-pending]="request.status === 'Pending'"
+                        [class.status-approved]="request.status === 'Approved'"
+                        [class.status-rejected]="request.status === 'Rejected'">
                     {{ request.status }}
                   </span>
                 </td>
-                <td>{{ request.remarks || '-' }}</td>
-                <td>{{ request.created_at | date:'dd/MM/yyyy' }}</td>
-                <td *ngIf="isHROrAdmin() && request.status === 'Pending'">
-                  <button (click)="approveRequest(request)" class="btn btn-sm btn-success">Approve</button>
-                  <button (click)="rejectRequest(request)" class="btn btn-sm btn-danger">Reject</button>
+                <td>{{ formatDate(request.created_at) }}</td>
+                <td *ngIf="isHROrAdmin()">
+                  <button *ngIf="request.status === 'Pending'" 
+                          (click)="approveRequest(request)" 
+                          class="btn btn-sm btn-success">Approve</button>
+                  <button *ngIf="request.status === 'Pending'" 
+                          (click)="rejectRequest(request)" 
+                          class="btn btn-sm btn-danger">Reject</button>
                 </td>
               </tr>
             </tbody>
@@ -196,11 +203,7 @@ export class LeaveListComponent implements OnInit {
   loadLeaveRequests(): void {
     this.leaveService.getLeaveRequests().subscribe({
       next: (requests) => {
-        if (this.currentUser?.role === 'Employee') {
-          this.leaveRequests = requests.filter(req => req.user_id === this.currentUser?.id);
-        } else {
-          this.leaveRequests = requests;
-        }
+        this.leaveRequests = requests;
         this.applyFilters();
       },
       error: (error) => console.error('Error loading leave requests:', error)
@@ -208,12 +211,20 @@ export class LeaveListComponent implements OnInit {
   }
 
   applyFilters(): void {
-    this.filteredRequests = this.leaveRequests.filter(request => {
-      if (this.statusFilter && request.status !== this.statusFilter) {
-        return false;
-      }
-      return true;
-    });
+    this.filteredRequests = this.leaveRequests;
+    
+    if (this.statusFilter) {
+      this.filteredRequests = this.filteredRequests.filter(
+        request => request.status === this.statusFilter
+      );
+    }
+    
+    // If employee, show only their requests
+    if (this.currentUser?.role === 'Employee') {
+      this.filteredRequests = this.filteredRequests.filter(
+        request => request.user_id === this.currentUser?.id
+      );
+    }
   }
 
   isHROrAdmin(): boolean {
@@ -223,23 +234,21 @@ export class LeaveListComponent implements OnInit {
   approveRequest(request: LeaveRequest): void {
     this.selectedRequest = request;
     this.actionType = 'Approve';
-    this.approvalRemarks = '';
     this.showApprovalForm = true;
   }
 
   rejectRequest(request: LeaveRequest): void {
     this.selectedRequest = request;
     this.actionType = 'Reject';
-    this.approvalRemarks = '';
     this.showApprovalForm = true;
   }
 
   submitApproval(): void {
     if (!this.selectedRequest) return;
 
-    const action = this.actionType === 'Approve' 
-      ? this.leaveService.approveLeaveRequest(this.selectedRequest.id!, this.approvalRemarks)
-      : this.leaveService.rejectLeaveRequest(this.selectedRequest.id!, this.approvalRemarks);
+    const action = this.actionType === 'Approve' ? 
+      this.leaveService.approveLeaveRequest(this.selectedRequest.id!, this.approvalRemarks) :
+      this.leaveService.rejectLeaveRequest(this.selectedRequest.id!, this.approvalRemarks);
 
     action.subscribe({
       next: () => {
@@ -253,7 +262,19 @@ export class LeaveListComponent implements OnInit {
   cancelApproval(): void {
     this.showApprovalForm = false;
     this.selectedRequest = null;
-    this.actionType = '';
     this.approvalRemarks = '';
+    this.actionType = '';
+  }
+
+  calculateDays(startDate: string, endDate: string): number {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  }
+
+  formatDate(dateString: string | undefined): string {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString();
   }
 }
