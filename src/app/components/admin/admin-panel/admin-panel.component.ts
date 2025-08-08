@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../../services/user.service';
 import { User } from '../../../services/auth.service';
-import { DashboardComponent } from '../dashboard/dashboard.component';
+import { DashboardComponent } from '../../dashboard/dashboard.component';
 
 @Component({
   selector: 'app-admin-panel',
@@ -15,9 +15,50 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
   ],
   providers: [],
   template: `
-    <div class="admin-panel">
-      <app-dashboard></app-dashboard> 
-    </div>
+    <app-dashboard>
+      <div class="admin-panel-content">
+        <h3>User Management</h3>
+        <div class="users-table" *ngIf="!loading">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of users">
+                <td>{{ user.first_name }} {{ user.last_name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <select [(ngModel)]="user.role" (change)="updateUserRole(user)">
+                    <option *ngFor="let role of roles" [value]="role.value">
+                      {{ role.label }}
+                    </option>
+                  </select>
+                </td>
+                <td>{{ user.is_active ? 'Active' : 'Inactive' }}</td>
+                <td>
+                  <button 
+                    (click)="toggleUserStatus(user, !user.is_active)"
+                    class="btn btn-sm"
+                    [class.btn-warning]="user.is_active"
+                    [class.btn-primary]="!user.is_active">
+                    {{ user.is_active ? 'Deactivate' : 'Activate' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="loading" class="text-center">
+          Loading users...
+        </div>
+      </div>
+    </app-dashboard>
   `,
   styles: [`
     .admin-panel {

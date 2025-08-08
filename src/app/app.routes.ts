@@ -64,6 +64,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['Employee'] }
   },
-  { path: 'approve-requests', component: () => import('./components/leave/approve-requests/approve-requests.component').then(m => m.ApproveRequestsComponent), canActivate: [AuthGuard, RoleGuard], data: { roles: ['Admin', 'HR'] } },
+  {
+    path: 'approve-requests',
+    loadComponent: () => import('./components/leave/approve-requests/approve-requests.component').then(m => m.ApproveRequestsComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['Admin', 'HR'] }
+  },
   { path: '**', redirectTo: '/login' }
 ];

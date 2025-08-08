@@ -3,6 +3,12 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractContro
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../services/auth.service';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { CardModule } from 'primeng/card';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 // Custom validator for password confirmation
 function passwordMatchValidator(control: AbstractControl): {[key: string]: any} | null {
@@ -21,8 +27,13 @@ function passwordMatchValidator(control: AbstractControl): {[key: string]: any} 
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    DropdownModule,
+    CardModule,
+    ToastModule
   ],
-  providers: [],
+  providers: [MessageService],
   template: `
     <div class="register-container">
       <p-card header="Create Account" class="register-card">
@@ -219,7 +230,8 @@ export class RegisterComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private messageService: MessageService
   ) {
     this.registerForm = this.fb.group({
       firstName: ['', Validators.required],
